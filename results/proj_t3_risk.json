@@ -1,0 +1,617 @@
+{
+  "stamp": "Rameen Kashif (456834) | Manal Aslam (465734) | Zainab Ali Bangash (486688)",
+  "samples": 5000,
+  "lambda": 1.35,
+  "extra_causes": [
+    "vehicle_condition",
+    "driver_fatigue"
+  ],
+  "structure": {
+    "Weather": [],
+    "RushHour": [],
+    "Zone": [],
+    "VehicleCondition": [],
+    "DriverFatigue": [
+      "RushHour"
+    ],
+    "Congestion": [
+      "Weather",
+      "RushHour",
+      "Zone"
+    ],
+    "Delay": [
+      "Congestion",
+      "Weather",
+      "VehicleCondition",
+      "DriverFatigue"
+    ]
+  },
+  "states": {
+    "Weather": [
+      "clear",
+      "rain",
+      "storm"
+    ],
+    "RushHour": [
+      "no",
+      "yes"
+    ],
+    "Zone": [
+      "NW",
+      "NE",
+      "SW",
+      "SE"
+    ],
+    "VehicleCondition": [
+      "good",
+      "poor"
+    ],
+    "DriverFatigue": [
+      "low",
+      "high"
+    ],
+    "Congestion": [
+      "low",
+      "high"
+    ],
+    "Delay": [
+      "no",
+      "yes"
+    ]
+  },
+  "cpts": {
+    "Weather": [
+      {
+        "P(Weather=clear)": 0.614,
+        "P(Weather=rain)": 0.296,
+        "P(Weather=storm)": 0.091
+      }
+    ],
+    "RushHour": [
+      {
+        "P(RushHour=no)": 0.498,
+        "P(RushHour=yes)": 0.502
+      }
+    ],
+    "Zone": [
+      {
+        "P(Zone=NW)": 0.312,
+        "P(Zone=NE)": 0.118,
+        "P(Zone=SW)": 0.258,
+        "P(Zone=SE)": 0.313
+      }
+    ],
+    "VehicleCondition": [
+      {
+        "P(VehicleCondition=good)": 0.765,
+        "P(VehicleCondition=poor)": 0.235
+      }
+    ],
+    "DriverFatigue": [
+      {
+        "RushHour": "no",
+        "P(DriverFatigue=low)": 0.763,
+        "P(DriverFatigue=high)": 0.237
+      },
+      {
+        "RushHour": "yes",
+        "P(DriverFatigue=low)": 0.607,
+        "P(DriverFatigue=high)": 0.393
+      }
+    ],
+    "Congestion": [
+      {
+        "Weather": "clear",
+        "RushHour": "no",
+        "Zone": "NW",
+        "P(Congestion=low)": 0.844,
+        "P(Congestion=high)": 0.156
+      },
+      {
+        "Weather": "clear",
+        "RushHour": "no",
+        "Zone": "NE",
+        "P(Congestion=low)": 0.65,
+        "P(Congestion=high)": 0.35
+      },
+      {
+        "Weather": "clear",
+        "RushHour": "no",
+        "Zone": "SW",
+        "P(Congestion=low)": 0.898,
+        "P(Congestion=high)": 0.102
+      },
+      {
+        "Weather": "clear",
+        "RushHour": "no",
+        "Zone": "SE",
+        "P(Congestion=low)": 0.759,
+        "P(Congestion=high)": 0.241
+      },
+      {
+        "Weather": "clear",
+        "RushHour": "yes",
+        "Zone": "NW",
+        "P(Congestion=low)": 0.556,
+        "P(Congestion=high)": 0.444
+      },
+      {
+        "Weather": "clear",
+        "RushHour": "yes",
+        "Zone": "NE",
+        "P(Congestion=low)": 0.397,
+        "P(Congestion=high)": 0.603
+      },
+      {
+        "Weather": "clear",
+        "RushHour": "yes",
+        "Zone": "SW",
+        "P(Congestion=low)": 0.599,
+        "P(Congestion=high)": 0.401
+      },
+      {
+        "Weather": "clear",
+        "RushHour": "yes",
+        "Zone": "SE",
+        "P(Congestion=low)": 0.471,
+        "P(Congestion=high)": 0.529
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "no",
+        "Zone": "NW",
+        "P(Congestion=low)": 0.645,
+        "P(Congestion=high)": 0.355
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "no",
+        "Zone": "NE",
+        "P(Congestion=low)": 0.566,
+        "P(Congestion=high)": 0.434
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "no",
+        "Zone": "SW",
+        "P(Congestion=low)": 0.733,
+        "P(Congestion=high)": 0.267
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "no",
+        "Zone": "SE",
+        "P(Congestion=low)": 0.607,
+        "P(Congestion=high)": 0.393
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "yes",
+        "Zone": "NW",
+        "P(Congestion=low)": 0.39,
+        "P(Congestion=high)": 0.61
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "yes",
+        "Zone": "NE",
+        "P(Congestion=low)": 0.221,
+        "P(Congestion=high)": 0.779
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "yes",
+        "Zone": "SW",
+        "P(Congestion=low)": 0.411,
+        "P(Congestion=high)": 0.589
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "yes",
+        "Zone": "SE",
+        "P(Congestion=low)": 0.276,
+        "P(Congestion=high)": 0.724
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "no",
+        "Zone": "NW",
+        "P(Congestion=low)": 0.468,
+        "P(Congestion=high)": 0.532
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "no",
+        "Zone": "NE",
+        "P(Congestion=low)": 0.154,
+        "P(Congestion=high)": 0.846
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "no",
+        "Zone": "SW",
+        "P(Congestion=low)": 0.69,
+        "P(Congestion=high)": 0.31
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "no",
+        "Zone": "SE",
+        "P(Congestion=low)": 0.431,
+        "P(Congestion=high)": 0.569
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "yes",
+        "Zone": "NW",
+        "P(Congestion=low)": 0.3,
+        "P(Congestion=high)": 0.7
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "yes",
+        "Zone": "NE",
+        "P(Congestion=low)": 0.135,
+        "P(Congestion=high)": 0.865
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "yes",
+        "Zone": "SW",
+        "P(Congestion=low)": 0.328,
+        "P(Congestion=high)": 0.672
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "yes",
+        "Zone": "SE",
+        "P(Congestion=low)": 0.194,
+        "P(Congestion=high)": 0.806
+      }
+    ],
+    "Delay": [
+      {
+        "Congestion": "low",
+        "Weather": "clear",
+        "VehicleCondition": "good",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.999,
+        "P(Delay=yes)": 0.001
+      },
+      {
+        "Congestion": "low",
+        "Weather": "clear",
+        "VehicleCondition": "good",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.93,
+        "P(Delay=yes)": 0.07
+      },
+      {
+        "Congestion": "low",
+        "Weather": "clear",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.833,
+        "P(Delay=yes)": 0.167
+      },
+      {
+        "Congestion": "low",
+        "Weather": "clear",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.173,
+        "P(Delay=yes)": 0.827
+      },
+      {
+        "Congestion": "low",
+        "Weather": "rain",
+        "VehicleCondition": "good",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.995,
+        "P(Delay=yes)": 0.005
+      },
+      {
+        "Congestion": "low",
+        "Weather": "rain",
+        "VehicleCondition": "good",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.669,
+        "P(Delay=yes)": 0.331
+      },
+      {
+        "Congestion": "low",
+        "Weather": "rain",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.636,
+        "P(Delay=yes)": 0.364
+      },
+      {
+        "Congestion": "low",
+        "Weather": "rain",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.048,
+        "P(Delay=yes)": 0.952
+      },
+      {
+        "Congestion": "low",
+        "Weather": "storm",
+        "VehicleCondition": "good",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.951,
+        "P(Delay=yes)": 0.049
+      },
+      {
+        "Congestion": "low",
+        "Weather": "storm",
+        "VehicleCondition": "good",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.444,
+        "P(Delay=yes)": 0.556
+      },
+      {
+        "Congestion": "low",
+        "Weather": "storm",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.174,
+        "P(Delay=yes)": 0.826
+      },
+      {
+        "Congestion": "low",
+        "Weather": "storm",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.077,
+        "P(Delay=yes)": 0.923
+      },
+      {
+        "Congestion": "high",
+        "Weather": "clear",
+        "VehicleCondition": "good",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.154,
+        "P(Delay=yes)": 0.846
+      },
+      {
+        "Congestion": "high",
+        "Weather": "clear",
+        "VehicleCondition": "good",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.004,
+        "P(Delay=yes)": 0.996
+      },
+      {
+        "Congestion": "high",
+        "Weather": "clear",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.006,
+        "P(Delay=yes)": 0.994
+      },
+      {
+        "Congestion": "high",
+        "Weather": "clear",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.011,
+        "P(Delay=yes)": 0.989
+      },
+      {
+        "Congestion": "high",
+        "Weather": "rain",
+        "VehicleCondition": "good",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.046,
+        "P(Delay=yes)": 0.954
+      },
+      {
+        "Congestion": "high",
+        "Weather": "rain",
+        "VehicleCondition": "good",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.005,
+        "P(Delay=yes)": 0.995
+      },
+      {
+        "Congestion": "high",
+        "Weather": "rain",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.009,
+        "P(Delay=yes)": 0.991
+      },
+      {
+        "Congestion": "high",
+        "Weather": "rain",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.015,
+        "P(Delay=yes)": 0.985
+      },
+      {
+        "Congestion": "high",
+        "Weather": "storm",
+        "VehicleCondition": "good",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.007,
+        "P(Delay=yes)": 0.993
+      },
+      {
+        "Congestion": "high",
+        "Weather": "storm",
+        "VehicleCondition": "good",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.012,
+        "P(Delay=yes)": 0.988
+      },
+      {
+        "Congestion": "high",
+        "Weather": "storm",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "low",
+        "P(Delay=no)": 0.029,
+        "P(Delay=yes)": 0.971
+      },
+      {
+        "Congestion": "high",
+        "Weather": "storm",
+        "VehicleCondition": "poor",
+        "DriverFatigue": "high",
+        "P(Delay=no)": 0.036,
+        "P(Delay=yes)": 0.964
+      }
+    ]
+  },
+  "queries": [
+    {
+      "query": "Q1 P(delay | rain, rush hour)",
+      "exact": 0.7254,
+      "RS 1,000 est": 0.7273,
+      "RS 1,000 accepted": 154,
+      "RS 1,000 |err|": 0.0018,
+      "RS 1,000 s": 0.01,
+      "RS 100,000 est": 0.7188,
+      "RS 100,000 accepted": 14718,
+      "RS 100,000 |err|": 0.0066,
+      "RS 100,000 s": 0.45
+    },
+    {
+      "query": "Q2 P(delay | NE zone (east corridor), rush hour)",
+      "exact": 0.6945,
+      "RS 1,000 est": 0.7,
+      "RS 1,000 accepted": 60,
+      "RS 1,000 |err|": 0.0055,
+      "RS 1,000 s": 0.0,
+      "RS 100,000 est": 0.6981,
+      "RS 100,000 accepted": 5756,
+      "RS 100,000 |err|": 0.0035,
+      "RS 100,000 s": 0.45
+    },
+    {
+      "query": "Q3 P(congestion high | delay observed, NE zone)",
+      "exact": 0.8961,
+      "RS 1,000 est": 0.9123,
+      "RS 1,000 accepted": 57,
+      "RS 1,000 |err|": 0.0162,
+      "RS 1,000 s": 0.0,
+      "RS 100,000 est": 0.8948,
+      "RS 100,000 accepted": 6845,
+      "RS 100,000 |err|": 0.0013,
+      "RS 100,000 s": 0.45
+    },
+    {
+      "query": "Q4a P(VehicleCondition=poor)  (prior)",
+      "exact": 0.2347,
+      "RS 1,000 est": 0.223,
+      "RS 1,000 accepted": 1000,
+      "RS 1,000 |err|": 0.0117,
+      "RS 1,000 s": 0.0,
+      "RS 100,000 est": 0.2353,
+      "RS 100,000 accepted": 100000,
+      "RS 100,000 |err|": 0.0006,
+      "RS 100,000 s": 0.44
+    },
+    {
+      "query": "Q4b P(VehicleCondition=poor | delay)",
+      "exact": 0.3278,
+      "RS 1,000 est": 0.2974,
+      "RS 1,000 accepted": 501,
+      "RS 1,000 |err|": 0.0304,
+      "RS 1,000 s": 0.0,
+      "RS 100,000 est": 0.3319,
+      "RS 100,000 accepted": 47494,
+      "RS 100,000 |err|": 0.0041,
+      "RS 100,000 s": 0.47
+    },
+    {
+      "query": "Q4c P(VehicleCondition=poor | delay, congestion high)  <- explaining away",
+      "exact": 0.2444,
+      "RS 1,000 est": 0.2455,
+      "RS 1,000 accepted": 387,
+      "RS 1,000 |err|": 0.0011,
+      "RS 1,000 s": 0.0,
+      "RS 100,000 est": 0.2411,
+      "RS 100,000 accepted": 39311,
+      "RS 100,000 |err|": 0.0033,
+      "RS 100,000 s": 0.47
+    }
+  ],
+  "zone_risk": [
+    {
+      "rush hour": false,
+      "weather": "clear",
+      "NW": 0.217,
+      "NE": 0.376,
+      "SW": 0.172,
+      "SE": 0.286
+    },
+    {
+      "rush hour": false,
+      "weather": "rain",
+      "NW": 0.461,
+      "NE": 0.523,
+      "SW": 0.392,
+      "SE": 0.491
+    },
+    {
+      "rush hour": false,
+      "weather": "storm",
+      "NW": 0.679,
+      "NE": 0.885,
+      "SW": 0.533,
+      "SE": 0.703
+    },
+    {
+      "rush hour": true,
+      "weather": "clear",
+      "NW": 0.478,
+      "NE": 0.607,
+      "SW": 0.444,
+      "SE": 0.547
+    },
+    {
+      "rush hour": true,
+      "weather": "rain",
+      "NW": 0.689,
+      "NE": 0.812,
+      "SW": 0.674,
+      "SE": 0.772
+    },
+    {
+      "rush hour": true,
+      "weather": "storm",
+      "NW": 0.808,
+      "NE": 0.906,
+      "SW": 0.791,
+      "SE": 0.871
+    }
+  ],
+  "route_change": {
+    "from": "S3",
+    "to": "S16",
+    "condition": "rush hour, rain",
+    "plain_route": {
+      "plain_cost": 56.0,
+      "risk_cost": 111.6,
+      "zones": [
+        "NE",
+        "NW",
+        "SE"
+      ],
+      "steps": 33
+    },
+    "risk_aware_route": {
+      "plain_cost": 56.0,
+      "risk_cost": 108.9,
+      "zones": [
+        "NW",
+        "SE",
+        "SW"
+      ],
+      "steps": 32
+    },
+    "risk_cost_saved": 2.7
+  }
+}

@@ -1,6 +1,6 @@
-"""Part C: game search vs the blocker rival.
+"""Project Task 1: rival agent (game search vs the blocker).
 
-Outputs results/part_c_rival.json and part_c_nodes.png, part_c_games.png, part_c_slip.png
+Outputs results/proj_t1_rival.json and proj_t1_nodes.png, proj_t1_games.png, proj_t1_slip.png
   C1 node counts, Minimax vs Alpha-Beta (with / without our move ordering), depths 2..5
   C2 weight tuning: grid search over game outcomes (reduced depth for speed)
   C3 30 games vs the blocker (rival depth 5): Alpha-Beta agent vs planner agent, Wilson CIs
@@ -124,11 +124,11 @@ def main():
     out = {"instance": w.inst["instance_id"]}
 
     c1 = node_counts(w, ev)
-    print_table(c1, list(c1[0]), "Table C1: nodes per decision (mean over 8 positions)")
+    print_table(c1, list(c1[0]), "Table T1-1: nodes per decision (mean over 8 positions)")
     out["node_counts"] = c1
 
     c2 = tune(w)
-    print_table(c2[:8], list(c2[0]), "Table C2: weight grid search (top 8 of 18)")
+    print_table(c2[:8], list(c2[0]), "Table T1-2: weight grid search (top 8 of 18)")
     out["tuning"] = c2
     best = dict(DEFAULT_WEIGHTS, race=c2[0]["race"], ford=c2[0]["ford"], mobility=c2[0]["mobility"])
     out["tuned_weights"] = best
@@ -141,15 +141,15 @@ def main():
     }
     w.rival_start = load_world().rival_start
     c3 = [summarise(r, k) for k, r in games.items()]
-    print_table(c3, list(c3[0]), f"Table C3: {N_GAMES} games vs blocker (rival depth {w.rival_depth}), Wilson 95% CI")
+    print_table(c3, list(c3[0]), f"Table T1-3: {N_GAMES} games vs blocker (rival depth {w.rival_depth}), Wilson 95% CI")
     out["games_summary"] = c3
     out["games"] = {k: v for k, v in games.items()}
 
     c4, raw, det = slip_study(w)
-    print_table(c4, list(c4[0]), f"Table C4: slip and replanning, planner agent, no rival (deterministic plan {det:g})")
+    print_table(c4, list(c4[0]), f"Table T1-4: slip and replanning, planner agent, no rival (deterministic plan {det:g})")
     out["slip"] = c4
     out["deterministic_plan_cost"] = det
-    save_json("part_c_rival.json", out)
+    save_json("proj_t1_rival.json", out)
 
     # figures
     fig, ax = plt.subplots(figsize=(7, 4.2))
@@ -158,7 +158,7 @@ def main():
         ax.plot([r["depth"] for r in sub], [r[key] for r in sub], mk, label=key)
     ax.set_yscale("log"); ax.set_xlabel("search depth (plies)"); ax.set_ylabel("nodes per decision")
     ax.set_title("Rival decision: Minimax vs Alpha-Beta"); ax.legend()
-    save_fig(fig, "part_c_nodes.png")
+    save_fig(fig, "proj_t1_nodes.png")
 
     fig, ax = plt.subplots(figsize=(8, 4))
     labels = list(games)
@@ -169,13 +169,13 @@ def main():
         bottoms = [b + v for b, v in zip(bottoms, vals)]
     ax.set_xlim(0, 1); ax.set_xlabel("fraction of games"); ax.legend(loc="lower right")
     ax.set_title(f"{N_GAMES} games vs blocker rival (depth {w.rival_depth})")
-    save_fig(fig, "part_c_games.png")
+    save_fig(fig, "proj_t1_games.png")
 
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.boxplot([r["extra"] for r in raw], tick_labels=[str(r["p"]) for r in raw])
     ax.set_xlabel("slip probability"); ax.set_ylabel("extra cost vs deterministic plan")
     ax.set_title("Cost of slipping (planner agent, replans after each slip)")
-    save_fig(fig, "part_c_slip.png")
+    save_fig(fig, "proj_t1_slip.png")
 
 
 if __name__ == "__main__":

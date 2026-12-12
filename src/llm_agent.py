@@ -245,8 +245,9 @@ def _save_cache(c: dict) -> None:
         json.dump(c, f, indent=1, sort_keys=True)
 
 
-def _call(client, cache, model, system, messages, mode) -> dict:
-    key = hashlib.sha256(json.dumps([model, system, TOOLS, messages, mode], sort_keys=True,
+def _call(client, cache, model, system, messages, mode, tools=None) -> dict:
+    tools = TOOLS if tools is None else tools
+    key = hashlib.sha256(json.dumps([model, system, tools, messages, mode], sort_keys=True,
                                     default=str).encode()).hexdigest()
     if key in cache:
         return cache[key]
@@ -255,7 +256,7 @@ def _call(client, cache, model, system, messages, mode) -> dict:
     import anthropic
     try:
         resp = client.messages.create(model=model, max_tokens=4096, system=system,
-                                      tools=TOOLS, messages=messages)
+                                      tools=tools, messages=messages)
     except anthropic.APIStatusError as e:
         raise RuntimeError(f"Claude API error {e.status_code}: {e.message}") from e
     data = resp.model_dump(mode="json", exclude_none=True)
@@ -273,17 +274,16 @@ def make_client():
     return anthropic.Anthropic()
 
 
-def run_request(text: str, validate: bool = True, w: World | None = None, client=None,
-                model: str | None = None) -> dict:
-    """Run one dispatcher request through the ReAct loop. Returns the trace and the session."""
+def run_loop(text: str, sess, system: str, tools: list, validate: bool = True, client=None,
+             model: str | None = None) -> dict:
+    """Manual ReAct loop shared by the OEL and the project dispatchers.
+    sess.execute(name, args, validate) -> (observation, validation errors); sess.calls logs calls."""
     model = model or os.environ.get("OEL_MODEL", DEFAULT_MODEL)
-    sess = Session(w)
-    system = system_prompt(sess.w)
     cache = _load_cache()
     messages = [{"role": "user", "content": text}]
     trace, final_text, usage = [], "", {"input_tokens": 0, "output_tokens": 0}
     for _ in range(MAX_TURNS):
-        resp = _call(client, cache, model, system, messages, "validated" if validate else "raw")
+        resp = _call(client, cache, model, system, messages, "validated" if validate else "raw", tools)
         for k in usage:
             usage[k] += resp.get("usage", {}).get(k, 0)
         content = resp["content"]
@@ -306,5 +306,13 @@ def run_request(text: str, validate: bool = True, w: World | None = None, client
                             **({"is_error": True} if not obs.get("ok", True) else {})})
         messages.append({"role": "user", "content": results})
     return {"stamp": STAMP, "request": text, "validate": validate, "model": model,
-            "trace": trace, "final": final_text, "calls": sess.calls, "plan": sess.plan,
-            "sim": sess.sim.result() if sess.sim else None, "usage": usage}
+            "trace": trace, "final": final_text, "calls": sess.calls, "usage": usage}
+
+
+def run_request(text: str, validate: bool = True, w: World | None = None, client=None,
+                model: str | None = None) -> dict:
+    """OEL dispatcher (route planning tools). Returns the trace, the plan and the simulation."""
+    sess = Session(w)
+    out = run_loop(text, sess, system_prompt(sess.w), TOOLS, validate, client, model)
+    out.update({"plan": sess.plan, "sim": sess.sim.result() if sess.sim else None})
+    return out

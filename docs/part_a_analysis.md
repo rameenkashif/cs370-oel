@@ -34,3 +34,17 @@ A **simple reflex agent fails** because:
 1. It has no memory, so it cannot track which parcels are delivered or stolen, which is part of the state.
 2. Tunnels make good moves non-local: the best first step can be *away* from a stop, toward a tunnel mouth, which a percept→action rule cannot see.
 3. The rival and flooding make the environment change over time, so the agent has to look ahead and replan, not just react to the current cell.
+
+### Example from our city (computed by `experiments/part_a_benchmark.py`, `reflex_example`)
+Reflex rule: *"move to the open neighbour that is closest (Manhattan) to the nearest undelivered
+stop."* Starting at the depot (8,7) it heads north toward S2 (0,1), delivers one parcel, and then
+**oscillates forever between (1,2) and (2,2)**: the cell that looks closest to the next stop is
+behind a wall, and with no memory it cannot know it has been there before. After 200 steps it has
+delivered 1 of 4 parcels at cost 968. A* (goal-based, with a model of the map and of the
+delivered set) delivers all 4 for cost 111, and its first move is *away* from the nearest stop
+(east, then south through (12,9)), which no percept→action rule would choose.
+
+Agent types (OEL handout list): *simple reflex* fails (above); *model-based reflex* keeps state
+(delivered set, flood countdown) but still has no lookahead to pick a delivery order or a tunnel;
+*goal-based* (search over the state space) is what Part B implements; *utility-based* is the
+right description once costs differ and the rival / risk enter (semester project).

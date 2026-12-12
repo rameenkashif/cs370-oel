@@ -1,7 +1,17 @@
-# CLAUDE.md — CS-370 OEL: Autonomous Delivery Agent (instance 6a18af32)
+# CLAUDE.md — CS-370 OEL + Semester Project (instance 6a18af32)
 
-Handoff for Claude Code. Read this whole file before writing code. The full handout is
-`docs/OEL_handout.pdf`; the approved 3rd-twist proposal is `docs/third_twist_proposal_APPROVED.pdf`.
+Handoff for Claude Code. Read this whole file before writing code. Handouts: `docs/OEL_handout.pdf`
+(OEL: Parts A modelling, B search, C experiments) and `docs/Project_handout.pdf` (semester project:
+Tasks 1 rival, 2 CSP, 3 Bayesian risk, 4 control tower + LLM dispatcher). The approved 3rd-twist
+proposal is `docs/third_twist_proposal_APPROVED.pdf`. Report handoffs: `docs/report/OEL_REPORT_HANDOFF.md`
+and `docs/report/PROJECT_REPORT_HANDOFF.md`.
+
+**Current state (both parts implemented).** The OEL handout was revised: the rival / Minimax /
+LLM work moved from the OEL into the project, and OEL Part C is now "experiments" (all algorithms on
+>= 20 random scenarios with CIs, route visualisation, ablation). The code for the rival lives on as
+project Task 1. Project code is in `src/project/`; experiments `experiments/proj_t*`; models in
+`docs/project_models.md`. `python run_all.py oel|project|<step>`. Sections 5-7 below are the
+original OEL work plan, kept for history; deviations are listed in §5 and in the docs.
 
 ## 1. Group and the stamp rule (non-negotiable)
 | Member | CMS ID |
@@ -19,7 +29,10 @@ every results JSON, and show it at the top of the Streamlit app.
 ## 2. Hard rules from the handout
 - BFS, UCS, DLS, IDS, Greedy, A*, Minimax, Alpha-Beta are written **from scratch**. Never use
   networkx shortest paths, simpleai, AIMA, gym solvers or minimax packages. (networkx drawing only is OK.)
-- Instance generation stays in the instructor's `oel_instance.py` — **do not modify it**.
+- Instance generation stays in the instructor's `oel_instance.py` — **do not modify it** (it was replaced
+  once by the instructor's newer version that adds `--project`; the OEL instance is identical).
+- Project rules: backtracking, forward checking, min-conflicts and rejection sampling are also written from
+  scratch (no python-constraint / OR-Tools); pgmpy is allowed only for building the network and exact inference.
 - All numbers must be reproducible from the CMS IDs: seed every RNG from them (see `src/world.py`).
 - `python run_all.py` must regenerate every table and figure in the report.
 - At the viva the instructor changes one parameter live (slip, a stop, a twist flag, flood duration)
@@ -173,13 +186,24 @@ docs/report/          IEEE report notes / figures index
 ## 9. Commands
 ```bash
 pip install -r requirements.txt
-python oel_instance.py 456834 465734 486688   # regenerate instance (prints JSON, saves grid .npy)
+python oel_instance.py 456834 465734 486688            # OEL instance
+python oel_instance.py --project 456834 465734 486688  # OEL instance + project extension
 python -m src.world                           # sanity check: stamp, stops, tunnels
-python run_all.py                             # all tables and figures → results/
+python run_all.py                             # all tables and figures of both reports -> results/
+python run_all.py oel | project | t2          # a group or one step
 streamlit run app.py
 pytest -q
 ```
 
-## 10. Start here
-Begin with Part B: write `src/problem.py` and `src/search.py` (UCS first, verify depot→stop costs match §3),
-then `src/heuristics.py`, then `experiments/part_b_search.py`. Work iteratively and show results after each step.
+## 9b. Project instance (from `--project`)
+fleet 3, capacity 8, capabilities [[std, cold_chain, hazmat], [std, hazmat], [std]], classes cold_chain + hazmat,
+57 parcels/day, stress 149, 8 slots, window width 4, 1 charging bay, extra BN causes vehicle_condition +
+driver_fatigue, lambda 1.35, disruptions: road_closure slot 3 target 2 (east segment), rush_parcel slot 5 (4
+parcels), depot_outage slot 6 (1 slot). Our constants (`src/project/config.py`): slot_len 130 time units,
+trip_budget 94 (constraint d), 16 addresses (S1-S4 = OEL stops), rival_period 5, 12 days, 5,000 BN samples.
+
+## 10. What is left
+Both codebases are done. Remaining: (1) one keyed run of `python run_all.py t4d` to fill the LLM
+dispatcher results (ANTHROPIC_API_KEY, e.g. a Codespaces secret); (2) the two IEEE reports, written
+from `docs/report/OEL_REPORT_HANDOFF.md` and `docs/report/PROJECT_REPORT_HANDOFF.md`; (3) dashboard
+screenshots for the reports and the demo.

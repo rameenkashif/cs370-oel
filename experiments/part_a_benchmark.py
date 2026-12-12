@@ -19,6 +19,29 @@ def bench(grid, tc, reps=20):
     return t_vec, t_loop
 
 
+def reflex_example(w, max_steps=200):
+    """Part A4: a simple reflex agent ("step to the open neighbour closest, in Manhattan
+    distance, to the nearest undelivered stop") on our city, vs the optimal A* tour."""
+    from src.problem import full_problem
+    from src.search import run, astar
+    from src.heuristics import make_heuristic
+    pos, left, trail, cost = w.start, list(w.stops), [w.start], 0.0
+    for _ in range(max_steps):
+        if pos in left:
+            left.remove(pos)
+        if not left:
+            break
+        tgt = min(left, key=lambda s: abs(s[0] - pos[0]) + abs(s[1] - pos[1]))
+        nb = [(n, c) for n, c in w.neighbours(pos) if abs(n[0] - pos[0]) + abs(n[1] - pos[1]) == 1]
+        pos, c = min(nb, key=lambda nc: abs(nc[0][0] - tgt[0]) + abs(nc[0][1] - tgt[1]))
+        cost += c
+        trail.append(pos)
+    p = full_problem(w)
+    opt = run(astar, p, make_heuristic("tunnel_mst", p), measure_memory=False)
+    return {"reflex_steps": len(trail) - 1, "reflex_delivered": len(w.stops) - len(left), "reflex_cost": cost,
+            "reflex_last_cells": trail[-6:], "astar_cost": opt.cost, "astar_steps": len(opt.actions)}
+
+
 def main():
     w = load_world()
     tc = w.inst["terrain_cost"]
@@ -35,8 +58,11 @@ def main():
     for r in rows:
         print(f"{r['size']:>4}x{r['size']:<3} {r['vec_ms']:>14.4f} {r['loop_ms']:>10.3f} {r['speedup']:>8.1f}x")
 
+    rx = reflex_example(w)
+    print(f"Reflex agent: {rx['reflex_delivered']}/4 delivered after {rx['reflex_steps']} steps (cost "
+          f"{rx['reflex_cost']:g}), oscillating at {rx['reflex_last_cells'][-2:]}; A*: 4/4 for {rx['astar_cost']:g}")
     with open(os.path.join(OUT, "part_a_benchmark.json"), "w") as f:
-        json.dump({"stamp": STAMP, "rows": rows}, f, indent=2)
+        json.dump({"stamp": STAMP, "rows": rows, "reflex_example": rx}, f, indent=2)
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
     s = [r["size"] for r in rows]

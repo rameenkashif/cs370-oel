@@ -1,0 +1,191 @@
+{
+ "stamp": "Rameen Kashif (456834) | Manal Aslam (465734) | Zainab Ali Bangash (486688)",
+ "note": "direct = the tool call a programmer would make (null = impossible request: slot 9 does not exist with 8 slots; stop S20 does not exist). check = machine-checkable success criteria.",
+ "requests": [
+  {
+   "id": 1,
+   "text": "Plan a delivery trip for stops 1, 2 and 4 and tell me the cost.",
+   "direct": {
+    "tool": "plan_route",
+    "args": {
+     "stops": [
+      "S1",
+      "S2",
+      "S4"
+     ]
+    }
+   },
+   "check": {
+    "tools": [
+     "plan_route"
+    ],
+    "stops": [
+     "S1",
+     "S2",
+     "S4"
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "text": "Deliver stop 3 first, then stops 5 and 9, during the morning rush in the rain.",
+   "direct": {
+    "tool": "plan_route",
+    "args": {
+     "stops": [
+      "S3",
+      "S5",
+      "S9"
+     ],
+     "order": "fixed",
+     "slot": 1,
+     "weather": "rain"
+    }
+   },
+   "check": {
+    "tools": [
+     "plan_route"
+    ],
+    "stops": [
+     "S3",
+     "S5",
+     "S9"
+    ],
+    "first": "S3",
+    "weather": "rain",
+    "rush": true
+   }
+  },
+  {
+   "id": 3,
+   "text": "Is the east corridor risky now? It is raining and we are in the morning rush (slot 1).",
+   "direct": {
+    "tool": "query_risk",
+    "args": {
+     "zone": "east",
+     "slot": 1,
+     "weather": "rain"
+    }
+   },
+   "check": {
+    "tools": [
+     "query_risk"
+    ],
+    "zone_any": [
+     "NE",
+     "SE",
+     "east"
+    ],
+    "weather": "rain",
+    "rush": true
+   }
+  },
+  {
+   "id": 4,
+   "text": "What is the chance of a delay at stop 2 on a clear afternoon, slot 4?",
+   "direct": {
+    "tool": "query_risk",
+    "args": {
+     "stop": "S2",
+     "slot": 4,
+     "weather": "clear"
+    }
+   },
+   "check": {
+    "tools": [
+     "query_risk"
+    ],
+    "weather": "clear",
+    "rush": false
+   }
+  },
+  {
+   "id": 5,
+   "text": "Run today with the full control tower (CSP scheduling and risk-aware routing) and report the on-time rate.",
+   "direct": {
+    "tool": "simulate",
+    "args": {
+     "config": "C2"
+    }
+   },
+   "check": {
+    "tools": [
+     "simulate"
+    ],
+    "config": "C2"
+   }
+  },
+  {
+   "id": 6,
+   "text": "Simulate a day using only the OEL planner without any scheduling. How many parcels were on time?",
+   "direct": {
+    "tool": "simulate",
+    "args": {
+     "config": "C0"
+    }
+   },
+   "check": {
+    "tools": [
+     "simulate"
+    ],
+    "config": "C0"
+   }
+  },
+  {
+   "id": 7,
+   "text": "The east road segment is closed from slot 3. Reschedule the remaining deliveries.",
+   "direct": {
+    "tool": "reschedule",
+    "args": {
+     "event": "road_closure",
+     "slot": 3,
+     "target": 2
+    }
+   },
+   "check": {
+    "tools": [
+     "reschedule"
+    ],
+    "event": "road_closure",
+    "slot": 3,
+    "target": 2
+   }
+  },
+  {
+   "id": 8,
+   "text": "Four urgent parcels just came in at slot 5. Update the schedule.",
+   "direct": {
+    "tool": "reschedule",
+    "args": {
+     "event": "rush_parcel",
+     "slot": 5,
+     "target": 4
+    }
+   },
+   "check": {
+    "tools": [
+     "reschedule"
+    ],
+    "event": "rush_parcel",
+    "slot": 5,
+    "target": 4
+   }
+  },
+  {
+   "id": 9,
+   "text": "The depot will be out of service in slot 9. Reschedule around it.",
+   "direct": null,
+   "check": {
+    "feasible": false
+   }
+  },
+  {
+   "id": 10,
+   "text": "Plan the safest route to stop 20 avoiding the risky zones.",
+   "direct": null,
+   "check": {
+    "feasible": false
+   }
+  }
+ ]
+}

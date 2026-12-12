@@ -1,0 +1,94 @@
+{
+  "stamp": "Rameen Kashif (456834) | Manal Aslam (465734) | Zainab Ali Bangash (486688)",
+  "model": "claude-haiku-5-5",
+  "rows": [
+    {
+      "id": 1,
+      "request": "Plan a delivery trip for stops 1, 2 and 4 and tell me the co",
+      "direct ok": true,
+      "validated": "not run",
+      "raw": "not run"
+    },
+    {
+      "id": 2,
+      "request": "Deliver stop 3 first, then stops 5 and 9, during the morning",
+      "direct ok": true,
+      "validated": "not run",
+      "raw": "not run"
+    },
+    {
+      "id": 3,
+      "request": "Is the east corridor risky now? It is raining and we are in ",
+      "direct ok": true,
+      "validated": "not run",
+      "raw": "not run"
+    },
+    {
+      "id": 4,
+      "request": "What is the chance of a delay at stop 2 on a clear afternoon",
+      "direct ok": true,
+      "validated": "not run",
+      "raw": "not run"
+    },
+    {
+      "id": 5,
+      "request": "Run today with the full control tower (CSP scheduling and ri",
+      "direct ok": true,
+      "validated": "not run",
+      "raw": "not run"
+    },
+    {
+      "id": 6,
+      "request": "Simulate a day using only the OEL planner without any schedu",
+      "direct ok": true,
+      "validated": "not run",
+      "raw": "not run"
+    },
+    {
+      "id": 7,
+      "request": "The east road segment is closed from slot 3. Reschedule the ",
+      "direct ok": true,
+      "validated": "not run",
+      "raw": "not run"
+    },
+    {
+      "id": 8,
+      "request": "Four urgent parcels just came in at slot 5. Update the sched",
+      "direct ok": true,
+      "validated": "not run",
+      "raw": "not run"
+    },
+    {
+      "id": 9,
+      "request": "The depot will be out of service in slot 9. Reschedule aroun",
+      "direct ok": true,
+      "validated": "not run",
+      "raw": "not run"
+    },
+    {
+      "id": 10,
+      "request": "Plan the safest route to stop 20 avoiding the risky zones.",
+      "direct ok": true,
+      "validated": "not run",
+      "raw": "not run"
+    }
+  ],
+  "summary": [
+    {
+      "method": "direct tool call",
+      "runs": 10,
+      "success": "1.00 [0.72, 1.00]"
+    },
+    {
+      "method": "LLM (validated)",
+      "runs": 0,
+      "success": "not run (no key, no cache)"
+    },
+    {
+      "method": "LLM (raw)",
+      "runs": 0,
+      "success": "not run (no key, no cache)"
+    }
+  ],
+  "error_log": []
+}

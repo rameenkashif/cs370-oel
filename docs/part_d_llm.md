@@ -1,4 +1,11 @@
-# Part D — LLM dispatcher
+# Legacy: OEL-era LLM dispatcher (20 requests)
+
+> Written for the first OEL handout. The revised OEL no longer asks for an LLM part; the
+> semester project's dispatcher (4 tools, 10 requests) is in `src/project/dispatcher.py`.
+> This experiment is kept because its real Claude results are cached; run it with
+> `python run_all.py legacyd`.
+
+# Part D — LLM dispatcher (original text)
 
 Rameen Kashif (456834) | Manal Aslam (465734) | Zainab Ali Bangash (486688)
 

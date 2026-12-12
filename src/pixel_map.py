@@ -158,7 +158,10 @@ def render_tiles(w, flooded: bool = False) -> np.ndarray:
     return img
 
 
-def draw_map(w, s, route=None, plan=None, trail=None, rival=True, title=None):
+def draw_map(w, s, route=None, plan=None, trail=None, rival=True, title=None, stamp=True,
+             addresses=None, overlay=None, closed=None):
+    """addresses: extra (cell, label) pins (project customer stops); overlay: 2-D array in [0, 1]
+    drawn as a translucent heat map (risk); closed: cells closed by a disruption."""
     """Full game view. route / plan / trail are lists of (row, col) cells."""
     n = w.n
     img = render_tiles(w, flooded=s.flood_left > 0)
@@ -169,12 +172,20 @@ def draw_map(w, s, route=None, plan=None, trail=None, rival=True, title=None):
             _blit(img, "pin", *st, recolor={"r": "Q", "R": "l"})
         else:
             _blit(img, "pin", *st)
+    for cell, _ in (addresses or []):
+        if cell not in w.stops:
+            _blit(img, "pin", *cell, recolor={"r": "B", "R": "c"})
     if rival:
         _blit(img, "rival", *s.rival)
     _blit(img, "agent", *s.agent)
 
     fig, ax = plt.subplots(figsize=(7.4, 7.6), facecolor="#3f8f2a")
     ax.imshow(img, extent=(-0.5, n - 0.5, n - 0.5, -0.5), interpolation="nearest")
+    if overlay is not None:
+        ax.imshow(np.where(w.grid >= 0, overlay, np.nan), extent=(-0.5, n - 0.5, n - 0.5, -0.5),
+                  cmap="YlOrRd", vmin=0, vmax=1, alpha=0.45, interpolation="nearest")
+    for c in (closed or []):
+        ax.plot(c[1], c[0], "x", c="#1b1b1f", ms=9, mew=3)
     outline = [patheffects.withStroke(linewidth=4, foreground="#1b1b1f")]
     for a, b in {tuple(sorted(x)) for x in w.tunnels.items()}:
         ax.plot([a[1], b[1]], [a[0], b[0]], ":", c="#e0aaff", lw=1.2, alpha=.8)
@@ -191,6 +202,10 @@ def draw_map(w, s, route=None, plan=None, trail=None, rival=True, title=None):
         ax.text(st[1], st[0] - 0.95 if above else st[0] + 0.75, label, ha="center",
                 va="bottom" if above else "top", fontsize=8.5,
                 family="monospace", weight="bold", color="#1b1b1f", bbox=box, zorder=6)
+    for cell, label in (addresses or []):
+        if cell not in w.stops:
+            ax.text(cell[1], cell[0] - 0.9, label, ha="center", va="bottom", fontsize=6.5,
+                    family="monospace", weight="bold", color="#1b1b1f", bbox=box, zorder=6)
     ax.text(w.start[1], w.start[0] + 0.75, "DEPOT", ha="center", va="top", fontsize=7,
             family="monospace", weight="bold", color="#1b1b1f", bbox=box, zorder=6)
     ax.set_xticks(range(0, n, 2)); ax.set_yticks(range(0, n, 2))
@@ -201,6 +216,7 @@ def draw_map(w, s, route=None, plan=None, trail=None, rival=True, title=None):
         sp.set_edgecolor("#1b1b1f"); sp.set_linewidth(3)
     if title:
         ax.set_title(title, color="white", family="monospace", weight="bold", fontsize=11)
-    fig.text(0.5, 0.012, STAMP, ha="center", fontsize=7, color="white", family="monospace")
-    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    if stamp:                    # experiments add the stamp themselves in save_fig
+        fig.text(0.5, 0.012, STAMP, ha="center", fontsize=7, color="white", family="monospace")
+        fig.tight_layout(rect=(0, 0.03, 1, 1))
     return fig

@@ -1,10 +1,12 @@
-"""Part E: Streamlit UI.  Run:  streamlit run app.py
+"""Dashboard (OEL + semester project).  Run:  streamlit run app.py
 
-Tab 1 "Game map": pixel-art view of the city (terrain, tunnels, stops, depot), the planned
-route, the agent, the rival and the flood; Plan / Step / Run episode / Reset.
-Tab 2 "AI dispatcher": type a request in plain English; Claude plans it by calling our
-tools (Part D). Needs ANTHROPIC_API_KEY, or replays cached answers from results/llm_cache.json.
-The sidebar changes every viva parameter live and applies to both tabs.
+Tab "Route planner & rival": pixel-art city, any OEL search algorithm, the courier vs the
+                             blocker (project Task 1); Plan / Step / Run episode / Reset.
+Tab "Control tower":         one simulated day (Task 4): schedule, vehicle routes, rival,
+                             disruptions, risk overlay, metrics; C0 / C1 / C2.
+Tab "Risk network":          the Bayesian network (Task 3): CPTs, any query, risk map.
+Tab "AI dispatcher":         Claude with plan_route / simulate / reschedule / query_risk (Task 4).
+The sidebar changes the viva parameters for every tab.
 """
 from __future__ import annotations
 import json, os
@@ -20,7 +22,11 @@ from src.heuristics import make_heuristic, HEURISTICS  # noqa: E402
 from src.simulator import Simulator, scenario  # noqa: E402
 from src.game import initial_state  # noqa: E402
 from src.pixel_map import draw_map, sprite_image  # noqa: E402
-from src.llm_agent import run_request, make_client, NoCachedResponse, DEFAULT_MODEL  # noqa: E402
+from src.llm_agent import make_client, NoCachedResponse, DEFAULT_MODEL  # noqa: E402
+from src.project.config import load_project, ZONES  # noqa: E402
+from src.project.risk import RiskModel, WEATHER  # noqa: E402
+from src.project.tower import ControlTower  # noqa: E402
+from src.project.dispatcher import run_project_request  # noqa: E402
 
 st.set_page_config(page_title="CS-370 OEL delivery agent", layout="wide", page_icon="🚚")
 
@@ -126,7 +132,22 @@ def legend():
                "Yellow dashed line = route from 'Plan route'; red line = the agent's current plan.")
 
 
-tab_game, tab_llm = st.tabs(["🗺️  Game map", "🤖  AI dispatcher (Claude)"])
+tab_game, tab_tower, tab_risk, tab_llm = st.tabs(
+    ["🗺️  Route planner & rival", "🏙️  Control tower", "🎲  Risk network", "🤖  AI dispatcher (Claude)"])
+
+sb.header("Project")
+lam = sb.slider("Risk factor lambda", 0.0, 3.0, 1.35, 0.05)
+trip_budget = sb.slider("Trip budget (CSP constraint d)", 60, 140, 94)
+
+
+@st.cache_resource(show_spinner="Fitting the Bayesian network from 5,000 simulator runs...")
+def project_env(param_key: str, lam: float, trip_budget: int):
+    w_p, cfg_p = load_project(load_world(**params), risk_lambda=lam, trip_budget=trip_budget)
+    return w_p, cfg_p, RiskModel(w_p, cfg_p)
+
+
+w_p, cfg_p, rm = project_env(str(key), lam, trip_budget)
+addr_pins = [(a, f"S{i + 1}") for i, a in enumerate(cfg_p.addresses)]
 
 # ================================================================= tab 1: game
 with tab_game:
@@ -178,66 +199,158 @@ with tab_game:
         st.text("\n".join(f"t={t}: {e}" for t, e in sim.log.events[-20:]) or "—")
     legend()
 
-# ================================================================= tab 2: LLM dispatcher
-with tab_llm:
-    st.markdown("""<div class="panel">Type a delivery request in plain English. Claude reads it,
-        calls our tools (<b>plan_route</b>, <b>simulate</b>, <b>flood_status</b>, <b>tunnel_info</b>)
-        and answers. The <b>validation layer</b> checks every tool call against the map before it runs.</div>""",
+# ================================================================= tab 2: control tower
+with tab_tower:
+    st.markdown("""<div class="panel">One simulated <b>day</b>: the scheduler assigns parcels to
+        (vehicle, slot), the OEL planner routes every trip, vehicles slip, the raccoon steals and blocks,
+        and the instance's <b>disruptions</b> trigger rescheduling. <b>C0</b> planner only · <b>C1</b> + CSP ·
+        <b>C2</b> + risk-aware costs.</div>""", unsafe_allow_html=True)
+    c1, c2, c3, c4 = st.columns(4)
+    day = c1.number_input("Day (seed)", 0, 999, 1)
+    conf = c2.selectbox("Configuration", ["C2", "C1", "C0"])
+    disrupt = c3.checkbox("Disruptions", True)
+    show_risk = c4.checkbox("Risk overlay", False)
+    if st.button("RUN DAY"):
+        with st.spinner("Simulating the day..."):
+            ct = ControlTower(w_p, cfg_p, rm, conf, day=int(day), disruptions=disrupt)
+            ct.run()
+            st.session_state.tower = ct
+    ct = st.session_state.get("tower")
+    if ct is not None:
+        m = ct.metrics()
+        left, right = st.columns([3, 2])
+        with left:
+            s0 = initial_state(w_p)._replace(rival=ct.rival)
+            fig = draw_map(w_p, s0, rival=True, addresses=addr_pins, closed=sorted(ct.closed),
+                           overlay=rm.risk_map(True, ct.weather) if show_risk else None,
+                           title=f"Day {ct.day_idx}, {ct.config}, weather {ct.weather}")
+            ax = fig.axes[0]
+            for veh, col in zip(ct.vehicles, ["#ffd60a", "#4cc9f0", "#f72585", "#80ed99", "#ff9f1c"]):
+                cells = [c for _, c in veh.trail]
+                if cells:
+                    ax.plot([c for _, c in cells], [r for r, _ in cells], "-", c=col, lw=1.5, alpha=.85,
+                            label=f"vehicle {veh.vid}")
+            rt = ct.rival_trail
+            ax.plot([c for _, c in rt], [r for r, _ in rt], ":", c="#c62828", lw=1.4, label="raccoon")
+            ax.legend(loc="lower left", fontsize=7)
+            st.pyplot(fig)
+        with right:
+            st.markdown(f"""<div class="panel">ON TIME&nbsp; {m['on_time']}/{m['parcels']} ({m['on_time_rate']:.0%})<br>
+                DELIVERED {m['delivered']}<br>STOLEN&nbsp;&nbsp;&nbsp; {m['stolen']}<br>
+                LATE/LEFT {m['undelivered']}<br>ROUTE COST {m['route_cost']:g}<br>
+                INTERCEPTIONS {m['interceptions']} ({m['thefts']} thefts, {m['blocks']} blocks)<br>
+                RESCHEDULES {m['reschedules']} · DAM {'used' if m['dam_used'] else 'unused'}</div>""",
+                        unsafe_allow_html=True)
+            st.markdown("**Scheduling runs**")
+            st.dataframe([{k: s_[k] for k in ("t", "reason", "method", "success", "tried", "time_s")}
+                          for s_ in m["schedules"]], hide_index=True)
+            st.markdown("**Event log**")
+            st.text("\n".join(f"t={t}: {e}" for t, e in ct.events if "DISRUPTION" in e or "dam" in e
+                              or "intercept" in e)[:3000] or "—")
+        st.markdown("**Schedule as driven** (bars = trips; colour = slot; label = parcels delivered on that trip)")
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(figsize=(11, 1.2 + 0.6 * cfg_p.fleet_size))
+        cmap = plt.get_cmap("tab10")
+        for ex in ct.executed:
+            end = ex["end"] if ex["end"] is not None else ct.t
+            done = sum(1 for p in ex["pids"] if p in ct.delivered)
+            ax.barh(ex["vehicle"], end - ex["start"], left=ex["start"], color=cmap(ex["slot"] % 10),
+                    edgecolor="#1b1b1f")
+            ax.text(ex["start"] + (end - ex["start"]) / 2, ex["vehicle"], f"s{ex['slot']}:{done}/{len(ex['pids'])}",
+                    ha="center", va="center", fontsize=7)
+        for s_ in range(cfg_p.horizon_slots + 1):
+            ax.axvline(s_ * cfg_p.slot_len, c="#999", lw=0.6)
+        ax.set_yticks(range(cfg_p.fleet_size), [f"vehicle {v}" for v in range(cfg_p.fleet_size)])
+        ax.invert_yaxis(); ax.set_xlabel("time (slot boundaries in grey)")
+        fig.text(0.5, 0.01, STAMP, ha="center", fontsize=7)
+        st.pyplot(fig)
+
+# ================================================================= tab 3: risk network
+with tab_risk:
+    st.markdown(f"""<div class="panel">Bayesian network learned by counting over {len(rm.records):,}
+        simulator runs. Exact answers come from pgmpy variable elimination; you can compare them with our
+        own <b>rejection sampling</b>. Risk-aware cost = c × (1 + {cfg_p.risk_lambda} × P(delay)).</div>""",
                 unsafe_allow_html=True)
+    import os as _os
+    left, right = st.columns([1, 1])
+    with left:
+        net = _os.path.join(ROOT, "results", "proj_t3_network.png")
+        if _os.path.exists(net):
+            st.image(net)
+        node = st.selectbox("Show the CPT of", list(rm.parents))
+        rows = []
+        for combo, dist in rm.cpts[node].items():
+            r = {p: v for p, v in zip(rm.parents[node], combo)}
+            r.update({f"P({x})": round(px, 3) for x, px in dist.items()})
+            rows.append(r)
+        st.dataframe(rows, hide_index=True)
+    with right:
+        st.markdown("**Ask the network**")
+        qvar = st.selectbox("Query variable", list(rm.parents), index=list(rm.parents).index("Delay"))
+        qval = st.selectbox("Value", rm.states[qvar], index=len(rm.states[qvar]) - 1)
+        ev = {}
+        for n_ in rm.parents:
+            if n_ == qvar:
+                continue
+            v_ = st.selectbox(f"Evidence: {n_}", ["(unknown)"] + rm.states[n_], key=f"ev_{n_}")
+            if v_ != "(unknown)":
+                ev[n_] = v_
+        exact = rm.exact(qvar, qval, ev)
+        st.success(f"Exact P({qvar}={qval} | {ev or 'no evidence'}) = {exact:.4f}")
+        n_s = st.select_slider("Rejection samples", [1_000, 10_000, 100_000], 10_000)
+        if st.button("RUN REJECTION SAMPLING"):
+            import numpy as _np
+            est, acc = rm.rejection(qvar, qval, ev, n_s, _np.random.default_rng(0))
+            st.info(f"Rejection sampling: {est:.4f} from {acc:,} accepted samples (|error| = {abs(est - exact):.4f})")
+        rush_q = st.checkbox("Risk map: rush hour", True)
+        wx_q = st.selectbox("Risk map: weather", WEATHER, index=1)
+        st.pyplot(draw_map(w_p, initial_state(w_p), rival=False, addresses=addr_pins,
+                           overlay=rm.risk_map(rush_q, wx_q), title="P(delay) overlay"))
+
+# ================================================================= tab 4: LLM dispatcher
+with tab_llm:
+    st.markdown("""<div class="panel">Type a request in plain English. Claude calls the control tower's
+        tools (<b>plan_route</b>, <b>simulate</b>, <b>reschedule</b>, <b>query_risk</b>). The <b>validation
+        layer</b> checks every call against the instance before it runs.</div>""", unsafe_allow_html=True)
     client = make_client()
     model = os.environ.get("OEL_MODEL", DEFAULT_MODEL)
     if client is None:
-        st.warning("No ANTHROPIC_API_KEY in this terminal, so only answers already saved in "
-                   "results/llm_cache.json can be shown. To ask new questions: stop the app, run "
-                   "`export ANTHROPIC_API_KEY=...` and start `streamlit run app.py` again.")
+        st.warning("No ANTHROPIC_API_KEY found, so only answers already saved in results/llm_cache.json can "
+                   "be shown. Add the key as a Codespaces secret (or export it) and restart the app.")
     else:
         st.caption(f"Model: {model}")
-    reqs = json.load(open(os.path.join(ROOT, "experiments", "llm_requests.json")))["requests"]
-    choice = st.selectbox("Example requests (the 20 used in Part D)",
+    reqs = json.load(open(os.path.join(ROOT, "experiments", "project_requests.json")))["requests"]
+    choice = st.selectbox("Example requests (the 10 used in Task 4)",
                           ["— write my own —"] + [f"{r['id']}. {r['text']}" for r in reqs])
     default = "" if choice.startswith("—") else choice.split(". ", 1)[1]
     text = st.text_area("Request", value=default, height=80,
-                        placeholder="e.g. Deliver S3 first, avoid mud, and tell me the cost")
+                        placeholder="e.g. Is the east corridor risky during the evening rush?")
     validate = st.checkbox("Use the validation layer", True)
     if st.button("ASK CLAUDE") and text.strip():
-        with st.spinner("Claude is planning..."):
+        with st.spinner("Claude is working..."):
             try:
-                st.session_state.llm = run_request(text.strip(), validate=validate, w=load_world(**params),
-                                                   client=client, model=model)
+                st.session_state.llm = run_project_request(text.strip(), w_p, cfg_p, rm, validate=validate,
+                                                           client=client, model=model)
             except NoCachedResponse:
                 st.session_state.llm = None
-                st.error("This request has no saved answer and no API key is set (see the warning above).")
+                st.error("No saved answer for this request and no API key set (see above).")
             except RuntimeError as e:
                 st.session_state.llm = None
                 st.error(str(e))
-
-    run = st.session_state.llm
+    run = st.session_state.get("llm")
     if run:
         left, right = st.columns([3, 2])
         with right:
             st.markdown("**Claude's answer**")
             st.info(run["final"] or "(no final answer)")
-            if run["plan"]:
-                p = run["plan"]
-                st.markdown(f"""<div class="panel">PLAN COST {p['cost']:g}<br>STEPS {p['steps']}<br>
-                    ORDER {' → '.join(v['stop'] for v in p['delivery_order'])}<br>
-                    ALGORITHM {p['algorithm']} / {p['heuristic']}<br>
-                    AVOIDS {', '.join(p['avoid_terrain']) or '—'}<br>
-                    TOOL CALLS {len(run['calls'])}</div>""", unsafe_allow_html=True)
-            if run["sim"]:
-                r = run["sim"]
-                st.markdown(f"Simulation: **{r['outcome']}**, delivered {r['delivered']}, "
-                            f"stolen {r['stolen']}, cost {r['cost']:g}")
             blocked = [c for c in run["calls"] if c.get("validation_errors")]
             if blocked:
                 st.markdown("**Caught by validation**" if validate else "**Invalid arguments (not blocked)**")
                 for c in blocked:
                     st.code(f"{c['tool']}({json.dumps(c['args'])})\n→ " + "\n→ ".join(c["validation_errors"]))
         with left:
-            w2 = load_world(**params)
-            s2 = initial_state(w2)
-            st.pyplot(draw_map(w2, s2, plan=run["plan"]["cells"] if run["plan"] else None, rival=False,
-                               title="Claude's plan"))
+            st.pyplot(draw_map(w_p, initial_state(w_p), plan=run.get("route"), rival=False,
+                               addresses=addr_pins, title="Route from plan_route (if any)"))
         st.markdown("### ReAct trace (Thought → Action → Observation)")
         for step in run["trace"]:
             if step["type"] == "Thought":
