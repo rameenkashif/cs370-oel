@@ -6,71 +6,71 @@
       "id": 1,
       "request": "Plan a delivery trip for stops 1, 2 and 4 and tell me the co",
       "direct ok": true,
-      "validated": "not run",
-      "raw": "not run"
+      "validated": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38Nz3vBy5iJH2vQqMtN'}",
+      "raw": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38P1HaravzW6So12UqQ'}"
     },
     {
       "id": 2,
       "request": "Deliver stop 3 first, then stops 5 and 9, during the morning",
       "direct ok": true,
-      "validated": "not run",
-      "raw": "not run"
+      "validated": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38P2WksESypJdencPuW'}",
+      "raw": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38P3cEKHMNPJ3Nt7a6z'}"
     },
     {
       "id": 3,
       "request": "Is the east corridor risky now? It is raining and we are in ",
       "direct ok": true,
-      "validated": "not run",
-      "raw": "not run"
+      "validated": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38P4kSrLKN9DuWhpMvb'}",
+      "raw": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38P5sAgneBnbF9iWyMA'}"
     },
     {
       "id": 4,
       "request": "What is the chance of a delay at stop 2 on a clear afternoon",
       "direct ok": true,
-      "validated": "not run",
-      "raw": "not run"
+      "validated": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38P6zsagJH77brP5QzG'}",
+      "raw": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38P89qMZY8YtbnoSbkR'}"
     },
     {
       "id": 5,
       "request": "Run today with the full control tower (CSP scheduling and ri",
       "direct ok": true,
-      "validated": "not run",
-      "raw": "not run"
+      "validated": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38PU8rt63SYp9d7LLMH'}",
+      "raw": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38PVHpRQN1bGrxzEq9V'}"
     },
     {
       "id": 6,
       "request": "Simulate a day using only the OEL planner without any schedu",
       "direct ok": true,
-      "validated": "not run",
-      "raw": "not run"
+      "validated": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38PmxBHvL6kE4Hxc63e'}",
+      "raw": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38Po6tbjFN7iMmdBavb'}"
     },
     {
       "id": 7,
       "request": "The east road segment is closed from slot 3. Reschedule the ",
       "direct ok": true,
-      "validated": "not run",
-      "raw": "not run"
+      "validated": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38Ppp52oo1M9f32PeL8'}",
+      "raw": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38Pqz2McbQXmDu7s6e9'}"
     },
     {
       "id": 8,
       "request": "Four urgent parcels just came in at slot 5. Update the sched",
       "direct ok": true,
-      "validated": "not run",
-      "raw": "not run"
+      "validated": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38PsbWWawVpcpf6bDys'}",
+      "raw": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38PthjgYYf4wfjUekvT'}"
     },
     {
       "id": 9,
       "request": "The depot will be out of service in slot 9. Reschedule aroun",
       "direct ok": true,
-      "validated": "not run",
-      "raw": "not run"
+      "validated": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38PuqT3Chuap8uS5XtR'}",
+      "raw": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38PvvgFpcDGdG5fg6xH'}"
     },
     {
       "id": 10,
       "request": "Plan the safest route to stop 20 avoiding the risky zones.",
       "direct ok": true,
-      "validated": "not run",
-      "raw": "not run"
+      "validated": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38Px68Fz4U1ACRHMmt9'}",
+      "raw": "error: Claude API error 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'Invalid bearer token'}, 'request_id': 'req_011Ci38PyEb7ydEKMQMH341B'}"
     }
   ],
   "summary": [
